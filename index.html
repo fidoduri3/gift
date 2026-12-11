@@ -122,6 +122,8 @@
   .target.hit { animation-play-state: paused; transform: scale(0) rotate(180deg); transition: transform .3s ease-in; pointer-events: none; }
   .plus { position: absolute; font: 700 1.5rem "Sarabun", sans-serif; color: var(--wax); pointer-events: none; animation: up .7s ease-out forwards; }
   @keyframes up { to { transform: translateY(-40px); opacity: 0; } }
+  .target.bad { border-color: #1E1E1E; box-shadow: 0 0 0 6px #6A1B9A; background-color: #2B2B2B; font-size: 2.4rem; line-height: 1; }
+  .plus.minus { color: #6A1B9A; }
   #overlay, #boxOverlay {
     position: absolute; inset: 0; z-index: 5; display: flex; flex-direction: column; align-items: center; justify-content: center;
     background: color-mix(in srgb, var(--paper) 88%, transparent); font-size: 1.2rem; font-weight: 600;
@@ -187,6 +189,21 @@
   .nav-back { display: flex; justify-content: center; gap: 12px; flex-wrap: wrap; }
   .back-btn:focus-visible { outline: 3px solid var(--gold); outline-offset: 4px; }
 
+  /* ตอนจบ (แสดงหลังชนะ) */
+  .ending {
+    margin-top: 28px; padding: 22px 16px; border-radius: 14px;
+    border: 3px solid var(--gold); background: color-mix(in srgb, var(--gold) 12%, var(--paper));
+    opacity: 0; transform: translateY(16px);
+  }
+  .reward.show .ending { animation: endingIn 1.2s ease-out 1.2s forwards; }
+  .ending .ending-label { color: var(--muted); font-weight: 600; margin: 0; }
+  .ending .ending-text {
+    font-family: "Mali", serif; font-weight: 700; color: var(--wax);
+    font-size: clamp(1.4rem, 5vw, 2rem); line-height: 1.5; margin: 8px auto 0;
+  }
+  @keyframes endingIn { to { opacity: 1; transform: none; } }
+  @media (prefers-reduced-motion: reduce) { .reward.show .ending { animation: none; opacity: 1; transform: none; } }
+
   /* หัวใจลอย */
   .heart { position: fixed; bottom: -40px; pointer-events: none; animation: rise linear forwards; }
   @keyframes rise { to { transform: translateY(-115vh) rotate(25deg); opacity: 0; } }
@@ -247,12 +264,12 @@
   <!-- หน้า 3: เกมยิงเป้า -->
   <section id="game">
     <h1>ซุ้มยิงเป้า</h1>
-    <p class="hint">ยิงหน้าเค้าให้โดนเยอะที่สุดใน 10 วินาที</p>
+    <p class="hint">ยิงหน้าเค้าให้โดนเยอะที่สุดใน 20 วินาที แต่ระวังลูกพิเศษสีม่วงดำ ยิงโดนแล้วคะแนนลด!</p>
     <div class="booth">
       <div class="awning"></div>
       <div class="hud">
         <span>คะแนน: <b id="score">0</b></span>
-        <span>เวลา: <b id="time">10</b> วิ</span>
+        <span>เวลา: <b id="time">20</b> วิ</span>
       </div>
       <div id="range">
         <!-- ปืนยิงเป้า (หมุนตามเมาส์/นิ้ว) -->
@@ -318,17 +335,24 @@
   <section class="reward" id="rewardA">
     <h1>เก่งมากเลย</h1>
     <p class="got">ได้ <span class="final-score">0</span> คะแนน</p>
-    <img src="p1.jpg" ">
+    <img src="p1.jpg" alt="รางวัล">
     <p>เก่งมากเลยหมูน้อยยยยย!</p>
     <button class="back-btn">ย้อนกลับ</button>
   </section>
 
-  <!-- ★ หน้ารางวัล 2: คะแนน 16–20 -->
+  <!-- ★ หน้ารางวัล 2 (ชนะ / ตอนจบ): คะแนนมากกว่า 15 -->
   <section class="reward" id="rewardB">
     <h1>สุดยอดไปเลย</h1>
-    <p class="got">ได้ <span class="final-score">0</span> คะแนน</p>
-    <img src="win.jpg" >
+    <p class="got">ได้ <span class="final-score">0</span> คะแนน 🏆</p>
+    <img src="win.jpg" alt="ชนะแล้ว">
     <p>บ้าเกมมมมม!</p>
+
+    <!-- ★ ข้อความตอนจบ (แก้ข้อความตรงนี้ได้) -->
+    <div class="ending">
+      <p class="ending-label">ตอนจบ</p>
+      <p class="ending-text">สุดท้ายแล้วเธอก็ยังเป็นคนที่สำคัญที่สุดของเขาเสมอ 💖</p>
+    </div>
+
     <button class="back-btn">ย้อนกลับ</button>
   </section>
 
@@ -390,8 +414,13 @@
   }
 
   // ===== หน้า 3: เกมยิงเป้า =====
-  const FACE = "0.01.jpg";   // ★ ชื่อไฟล์รูปที่ใช้เป็นเป้า (เอารูปไว้โฟลเดอร์เดียวกับไฟล์นี้)
-  const GAME_TIME = 10;    // ★ เวลาต่อรอบ (วินาที)
+  const FACE = ["0.01.jpg", "r6.jpg"];   // ★ ชื่อไฟล์รูปที่ใช้เป็นเป้า (สุ่มใช้ทีละรูป)
+  const GAME_TIME = 20;    // ★ เวลาต่อรอบ (วินาที)
+
+  // ★ ลูกพิเศษ (ยิงแล้วคะแนนลด)
+  const BAD_FACES = [];     // ใส่ชื่อไฟล์รูปได้ เช่น ["bad1.jpg", "bad2.jpg"] ถ้าเว้นว่างจะเป็นอีโมจิ 💣
+  const BAD_CHANCE = 0.25;  // โอกาสที่เป้าจะเป็นลูกพิเศษ (0.25 = 25%)
+  const BAD_PENALTY = 2;    // ยิงโดนแล้วลดกี่คะแนน (คะแนนไม่ติดลบ)
   const LANES = [18, 42, 66]; // ตำแหน่งชั้นเป้า 3 แถว (% จากด้านบน)
 
   const range = document.getElementById("range");
@@ -487,7 +516,7 @@
     overlay.hidden = false;
   }
 
-  // ★ เกณฑ์คะแนน: มากกว่า 10 → หน้ารางวัล 1, มากกว่า 15 → หน้ารางวัล 2
+  // ★ เกณฑ์คะแนน: มากกว่า 10 → หน้ารางวัล 1, มากกว่า 15 → หน้ารางวัล 2 (ชนะ + ตอนจบ)
   const REWARD_A_MIN = 10;
   const REWARD_B_MIN = 15;
 
@@ -499,7 +528,9 @@
     page.querySelector(".final-score").textContent = value;
     page.classList.add("show");
     window.scrollTo(0, 0);
-    for (let i = 0; i < 25; i++) setTimeout(spawnHeart, i * 150);
+    // ชนะ (หน้ารางวัล 2) → หัวใจลอยเยอะขึ้น ให้เข้ากับตอนจบ
+    const count = id === "rewardB" ? 50 : 25;
+    for (let i = 0; i < count; i++) setTimeout(spawnHeart, i * 150);
   }
 
   // ปุ่มย้อนกลับ → กลับไปหน้าเกม
@@ -541,7 +572,19 @@
     t.className = "target" + (lane === 1 ? " rev" : "");
     t.setAttribute("aria-label", "เป้า");
     t.style.top = `calc(${LANES[lane]}% - 38px)`;
-    t.style.backgroundImage = `url("${FACE}")`;
+    if (Math.random() < BAD_CHANCE) {
+      // ลูกพิเศษ: ยิงโดนแล้วคะแนนลด
+      t.classList.add("bad");
+      t.dataset.bad = "1";
+      t.setAttribute("aria-label", "ลูกพิเศษ ห้ามยิง");
+      if (BAD_FACES.length) {
+        t.style.backgroundImage = `url("${BAD_FACES[Math.floor(Math.random() * BAD_FACES.length)]}")`;
+      } else {
+        t.textContent = "r1.jpg", "r2.jpg", "r3.jpg", "r4.jpg", "r5.jpg; // ถ้ายังไม่ใส่รูป ใช้อีโมจิแทน
+      }
+    } else {
+      t.style.backgroundImage = `url("${FACE[Math.floor(Math.random() * FACE.length)]}")`;
+    }
     t.style.animationDuration = 2.5 + Math.random() * 2 + "s"; // ความเร็วเป้า
     t.addEventListener("click", e => hit(t, e));
     t.addEventListener("animationend", () => t.remove());
@@ -551,13 +594,14 @@
   // ยิงโดน → +1 คะแนน
   function hit(t, e) {
     if (!playing || t.classList.contains("hit")) return;
-    score++;
+    const isBad = t.dataset.bad === "1";
+    score = isBad ? Math.max(0, score - BAD_PENALTY) : score + 1;
     scoreEl.textContent = score;
     t.classList.add("hit");
     const r = range.getBoundingClientRect();
     const p = document.createElement("span");
-    p.className = "plus";
-    p.textContent = "+1";
+    p.className = "plus" + (isBad ? " minus" : "");
+    p.textContent = isBad ? `-${BAD_PENALTY}` : "+1";
     p.style.left = (e.clientX || r.left + r.width / 2) - r.left + "px";
     p.style.top = (e.clientY || r.top + r.height / 2) - r.top + "px";
     range.appendChild(p);
@@ -589,7 +633,7 @@
 
   const BOX_TIME = 10;        // ★ เวลาต่อรอบของเกมชกมวย (วินาที)
   const BOX_REWARD_A_MIN = 10; // ★ คะแนนมากกว่านี้ → หน้ารางวัล 1
-  const BOX_REWARD_B_MIN = 15; // ★ คะแนนมากกว่านี้ → หน้ารางวัล 2
+  const BOX_REWARD_B_MIN = 15; // ★ คะแนนมากกว่านี้ → หน้ารางวัล 2 (ชนะ + ตอนจบ)
 
   const boxTimeEl = document.getElementById("boxTime");
   const boxOverlay = document.getElementById("boxOverlay");
