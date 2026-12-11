@@ -1,0 +1,694 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>สุขสันต์วันครบรอบ</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Mali:wght@600;700&family=Sarabun:wght@400;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #F6DDE3; --paper: #FFF7F8; --ink: #4A1526; --muted: #8A5A66;
+    --wax: #B3263E; --gold: #C9A227;
+    color-scheme: light;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root { --bg: #2A0F18; --paper: #3A1824; --ink: #FBE9EC; --muted: #D3A9B4; color-scheme: dark; }
+  }
+  * { box-sizing: border-box; margin: 0; }
+  body {
+    min-height: 100vh; display: grid; place-items: center; padding: 24px;
+    background: var(--bg); color: var(--ink);
+    font-family: "Sarabun", "Tahoma", sans-serif; line-height: 1.75; overflow-x: hidden;
+  }
+  h1 { font-family: "Mali", "Sarabun", sans-serif; font-weight: 700; font-size: clamp(2rem, 6.5vw, 3rem); line-height: 1.3; color: var(--wax); }
+
+  /* หน้าแรก: หัวใจ */
+  #intro { text-align: center; }
+  #heart {
+    background: none; border: none; cursor: pointer; display: block; margin: 0 auto;
+    width: 160px; max-width: 80vw; transition: width .35s cubic-bezier(.3,1.6,.5,1);
+    animation: beat 1.2s ease-in-out infinite;
+  }
+  #heart svg { width: 100%; height: auto; display: block; }
+  #heart:focus-visible { outline: 3px solid var(--gold); outline-offset: 6px; border-radius: 12px; }
+  @keyframes beat { 50% { transform: scale(1.08); } }
+  .hint { color: var(--muted); }
+
+  /* คำถาม เข้าไปไหม */
+  #question { margin-top: 20px; }
+  #question[hidden] { display: none; }
+  .choices { display: flex; gap: 16px; justify-content: center; align-items: center; flex-wrap: wrap; margin-top: 16px; }
+  .choices button {
+    font-family: "Sarabun", sans-serif; font-weight: 600; cursor: pointer;
+    border-radius: 999px; padding: .4em 1.2em; font-size: 1.1rem;
+    transition: font-size .3s ease;
+  }
+  #yes { background: var(--wax); color: #FFF7F8; border: none; }
+  #no { background: transparent; color: var(--muted); border: 2px solid var(--muted); }
+  .choices button:focus-visible { outline: 3px solid var(--gold); outline-offset: 4px; }
+
+  /* จดหมายหลังเปิด */
+  #letter {
+    display: none; max-width: 620px; width: 100%; background: var(--paper);
+    padding: clamp(24px, 6vw, 56px); border-top: 6px solid var(--gold);
+    border-radius: 4px 4px 18px 18px; animation: unfold .9s ease-out;
+  }
+  #letter.show { display: block; }
+  @keyframes unfold { from { opacity: 0; transform: translateY(40px) scaleY(.85); } }
+  #letter p { margin-top: 16px; max-width: 60ch; }
+  .thanks { font-family: "Mali", serif; font-size: clamp(1.8rem, 6vw, 2.6rem); color: var(--wax); line-height: 1.3; margin-top: 20px; }
+
+  /* แกลเลอรี่เลื่อนอัตโนมัติ */
+  .gallery { overflow: hidden; margin-top: 28px; border-radius: 10px; }
+  .gallery-track { display: flex; gap: 10px; width: max-content; animation: slide 30s linear infinite; }
+  .gallery:hover .gallery-track { animation-play-state: paused; }
+  .gallery-track img { height: 170px; aspect-ratio: 3 / 4; object-fit: cover; border-radius: 8px; background: var(--bg); }
+  @keyframes slide { to { transform: translateX(calc(-50% - 5px)); } }
+  @media (prefers-reduced-motion: reduce) { .gallery { overflow-x: auto; } .gallery-track { animation: none; } }
+  /* รูป 2 รูปชิดกัน มีหัวใจกั้นตรงกลาง */
+  .photos { display: flex; align-items: center; justify-content: center; gap: 10px; margin-top: 28px; }
+  .photos img {
+    flex: 1; min-width: 0; aspect-ratio: 3 / 4; object-fit: cover;
+    border-radius: 10px; background: var(--bg);
+  }
+  .photos .mid-heart { width: clamp(36px, 10vw, 56px); flex-shrink: 0; animation: beat 1.2s ease-in-out infinite; }
+  .photos .mid-heart svg { width: 100%; height: auto; display: block; }
+  .sign { text-align: right; font-family: "Mali", serif; font-size: 1.6rem; margin-top: 28px; }
+
+  /* ปุ่มไปหน้าถัดไป / ปุ่มในเกม */
+  .next-btn {
+    display: block; margin: 28px auto 0; background: var(--wax); color: #FFF7F8; border: none;
+    border-radius: 999px; padding: .6em 1.6em; font: 600 1.1rem "Sarabun", sans-serif; cursor: pointer;
+  }
+  .next-btn:focus-visible { outline: 3px solid var(--gold); outline-offset: 4px; }
+
+  /* หน้า 3: เกมยิงเป้า */
+  #game { display: none; width: 100%; max-width: 720px; text-align: center; }
+  #game.show { display: block; }
+  .booth { margin-top: 16px; border-radius: 14px; overflow: hidden; background: var(--paper); border: 4px solid var(--gold); }
+  .awning { height: 44px; background: repeating-linear-gradient(90deg, #B3263E 0 40px, #FFF7F8 40px 80px); }
+  .hud { display: flex; justify-content: space-between; padding: 10px 18px; font-weight: 600; font-size: 1.1rem; }
+  #range { position: relative; height: clamp(340px, 60vh, 460px); overflow: hidden; cursor: crosshair; touch-action: manipulation; }
+  .hud { align-items: center; }
+  .end-btn {
+    margin-top: 24px; background: var(--wax); color: #FFF7F8; border: 2px solid var(--wax); border-radius: 999px;
+    padding: .5em 1.4em; font: 600 1rem "Sarabun", sans-serif; cursor: pointer;
+  }
+  .end-btn[hidden] { display: none; }
+  .end-btn:focus-visible { outline: 3px solid var(--gold); outline-offset: 4px; }
+
+  /* ปืนยิงเป้า */
+  #gun {
+    position: absolute; left: 50%; bottom: -14px; width: 46px; z-index: 4; pointer-events: none;
+    transform-origin: 50% 85%; transform: translateX(-50%);
+  }
+  #gun svg { width: 100%; height: auto; display: block; }
+  #gun.shoot svg { animation: recoil .15s ease-out; }
+  #gun.shoot .flash { animation: flash .15s ease-out; }
+  .flash { opacity: 0; }
+  @keyframes recoil { 50% { transform: translateY(10px); } }
+  @keyframes flash { 0% { opacity: 1; } 100% { opacity: 0; } }
+  .lane { position: absolute; left: 0; right: 0; height: 5px; background: var(--gold); opacity: .6; }
+  .target {
+    position: absolute; left: -90px; width: 76px; height: 76px; padding: 0; border-radius: 50%;
+    border: 6px solid #FFF7F8; box-shadow: 0 0 0 6px #B3263E;
+    background: #B3263E center / cover no-repeat; cursor: crosshair;
+    animation: move linear forwards;
+  }
+  .target.rev { left: 100%; animation-name: moveRev; }
+  @keyframes move { to { left: 100%; } }
+  @keyframes moveRev { to { left: -90px; } }
+  .target.hit { animation-play-state: paused; transform: scale(0) rotate(180deg); transition: transform .3s ease-in; pointer-events: none; }
+  .plus { position: absolute; font: 700 1.5rem "Sarabun", sans-serif; color: var(--wax); pointer-events: none; animation: up .7s ease-out forwards; }
+  @keyframes up { to { transform: translateY(-40px); opacity: 0; } }
+  #overlay, #boxOverlay {
+    position: absolute; inset: 0; z-index: 5; display: flex; flex-direction: column; align-items: center; justify-content: center;
+    background: color-mix(in srgb, var(--paper) 88%, transparent); font-size: 1.2rem; font-weight: 600;
+  }
+  #overlay[hidden], #boxOverlay[hidden] { display: none; }
+
+  /* หน้าเลือกเกม */
+  #choose, #boxing { display: none; width: 100%; max-width: 720px; text-align: center; }
+  #choose.show, #boxing.show { display: block; }
+  .game-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-top: 20px; }
+  .game-card {
+    background: var(--paper); color: var(--ink); border: 4px solid var(--gold); border-radius: 14px;
+    padding: 28px 12px; cursor: pointer; font: 600 1.2rem "Sarabun", sans-serif; transition: transform .15s;
+  }
+  .game-card .icon { display: block; font-size: 3.4rem; line-height: 1.2; }
+  .game-card:hover { transform: translateY(-4px); }
+  .game-card:focus-visible { outline: 3px solid var(--wax); outline-offset: 4px; }
+
+  /* หน้าเกมชกมวย */
+  .ring {
+    position: relative; margin-top: 16px; height: clamp(380px, 62vh, 480px); overflow: hidden;
+    background:
+      linear-gradient(#B3263E, #B3263E) 0 40% / 100% 5px no-repeat,
+      linear-gradient(#FFF7F8, #FFF7F8) 0 55% / 100% 5px no-repeat,
+      linear-gradient(#2F5DA8, #2F5DA8) 0 70% / 100% 5px no-repeat,
+      var(--paper);
+    border: 4px solid var(--gold); border-radius: 14px;
+    cursor: pointer; touch-action: manipulation; user-select: none; -webkit-user-select: none;
+  }
+  #bag { position: absolute; top: 0; left: 50%; width: 150px; margin-left: -75px; transform-origin: 50% 0; transition: transform .35s cubic-bezier(.3, 1.8, .5, 1); }
+  .chain { width: 6px; height: 46px; margin: 0 auto; background: repeating-linear-gradient(#888 0 8px, #555 8px 12px); }
+  .bag-body {
+    width: 150px; height: 230px; border-radius: 40px 40px 56px 56px; background: #7A2A1E;
+    display: flex; align-items: center; justify-content: center; box-shadow: inset -16px 0 0 rgba(0,0,0,.2);
+  }
+  #bagFace { width: 112px; height: 112px; border-radius: 50%; border: 5px solid #FFF7F8; background: #B3263E center / cover no-repeat; }
+  .fist {
+    position: absolute; bottom: 18px; width: 96px; height: 96px; padding: 0; background: none; border: none;
+    font-size: 4.4rem; line-height: 1; pointer-events: none; transition: transform .12s ease-out;
+  }
+  #leftFist { left: 8%; }
+  #rightFist { right: 8%; }
+  #leftFist.punch { transform: translate(70%, -130%) scale(1.2); }
+  #rightFist.punch { transform: translate(-70%, -130%) scale(1.2); }
+
+  /* หน้ารางวัลตามคะแนน */
+  .reward {
+    display: none; max-width: 620px; width: 100%; background: var(--paper); text-align: center;
+    padding: clamp(24px, 6vw, 56px); border-top: 6px solid var(--gold);
+    border-radius: 4px 4px 18px 18px; animation: unfold .9s ease-out;
+  }
+  .reward.show { display: block; }
+  .reward .got { color: var(--wax); font-weight: 600; margin-top: 8px; }
+  .reward img {
+    width: 100%; max-height: 420px; object-fit: cover; border-radius: 12px;
+    margin-top: 20px; background: var(--bg);
+  }
+  .reward p { margin: 16px auto 0; max-width: 60ch; }
+  .back-btn {
+    margin-top: 24px; background: transparent; color: var(--wax); border: 2px solid var(--wax);
+    border-radius: 999px; padding: .5em 1.4em; font: 600 1rem "Sarabun", sans-serif; cursor: pointer;
+  }
+  .nav-back { display: flex; justify-content: center; gap: 12px; flex-wrap: wrap; }
+  .back-btn:focus-visible { outline: 3px solid var(--gold); outline-offset: 4px; }
+
+  /* หัวใจลอย */
+  .heart { position: fixed; bottom: -40px; pointer-events: none; animation: rise linear forwards; }
+  @keyframes rise { to { transform: translateY(-115vh) rotate(25deg); opacity: 0; } }
+  @media (prefers-reduced-motion: reduce) { .heart { display: none; } #letter { animation: none; } }
+</style>
+</head>
+<body>
+
+  <section id="intro">
+    <button id="heart" aria-label="กดที่หัวใจ">
+      <svg viewBox="0 0 100 90" aria-hidden="true">
+        <path d="M50 88 C20 66 2 48 2 28 C2 13 13 2 27 2 C37 2 45 8 50 16 C55 8 63 2 73 2 C87 2 98 13 98 28 C98 48 80 66 50 88 Z" fill="#B3263E"/>
+        <ellipse cx="28" cy="24" rx="10" ry="6" fill="#fff" opacity=".35" transform="rotate(-30 28 24)"/>
+      </svg>
+    </button>
+    <p class="hint" id="tapHint">กดที่หัวใจสิ</p>
+
+    <div id="question" hidden>
+      <h1>เข้าไปไหม</h1>
+      <div class="choices">
+        <button id="yes">เข้าไป</button>
+        <button id="no">ไม่เข้าไป</button>
+      </div>
+    </div>
+  </section>
+
+  <article id="letter">
+    <h1>สุขสันต์วันครบรอบนะ</h1>
+    <p class="thanks">ขอบคุณสำหรับ 3 ปีที่ผ่านมา</p>
+
+    <!-- ★ พิมพ์ข้อความที่อยากบอกตรงนี้ (เพิ่ม <p> ได้หลายย่อหน้า) -->
+    <p>เธอครับ เขาขอโทษนะที่ทำให้เธอผิดหวัง แล้วเขาก็ทำวันนี้เพื่อให้อ้วนได้อ่าน</p>
+    <p>เขาขอโทษมาก ๆ เลยที่ทำให้อ้วนผิดหวังกับเขาขนาดนี้ ครั้งหน้าไม่พลาดแน่นอน</p>
+    <p>ขอบคุณมาก ๆ ฮะ</p>
+
+    <!-- ★ รูป 2 รูปซ้าย-ขวา มีหัวใจแดงตรงกลาง
+         เอารูปไว้โฟลเดอร์เดียวกับไฟล์นี้ แล้วแก้ชื่อไฟล์ให้ตรง -->
+    <div class="photos">
+      <img src="ku1.jpg" alt="รูปที่ 1">
+      <div class="mid-heart" aria-hidden="true">
+        <svg viewBox="0 0 100 90">
+          <path d="M50 88 C20 66 2 48 2 28 C2 13 13 2 27 2 C37 2 45 8 50 16 C55 8 63 2 73 2 C87 2 98 13 98 28 C98 48 80 66 50 88 Z" fill="#D7193A"/>
+        </svg>
+      </div>
+      <img src="ku2.jpg" alt="รูปที่ 2">
+    </div>
+
+    <!-- แกลเลอรี่เลื่อนอัตโนมัติ (ใส่ชื่อรูปใน GALLERY ใน <script> ด้านล่าง) -->
+    <div class="gallery">
+      <div class="gallery-track" id="galleryTrack"></div>
+    </div>
+
+    <p class="sign">รักเธอนะ</p>
+    <button class="next-btn" id="toGame">ไปเล่นเกมกันต่อ</button>
+    <div class="nav-back"><button class="back-btn" id="backToIntro">ย้อนกลับ</button></div>
+  </article>
+
+  <!-- หน้า 3: เกมยิงเป้า -->
+  <section id="game">
+    <h1>ซุ้มยิงเป้า</h1>
+    <p class="hint">ยิงหน้าเค้าให้โดนเยอะที่สุดใน 10 วินาที</p>
+    <div class="booth">
+      <div class="awning"></div>
+      <div class="hud">
+        <span>คะแนน: <b id="score">0</b></span>
+        <span>เวลา: <b id="time">10</b> วิ</span>
+      </div>
+      <div id="range">
+        <!-- ปืนยิงเป้า (หมุนตามเมาส์/นิ้ว) -->
+        <div id="gun" aria-hidden="true">
+          <svg viewBox="0 0 46 120">
+            <circle class="flash" cx="23" cy="10" r="12" fill="#FFD23F"/>
+            <rect x="17" y="14" width="12" height="62" rx="3" fill="#4A4A4A"/>
+            <rect x="15" y="14" width="16" height="7" rx="2" fill="#2E2E2E"/>
+            <rect x="8" y="70" width="30" height="40" rx="8" fill="#B3263E"/>
+            <rect x="13" y="76" width="20" height="6" rx="3" fill="#FFF7F8" opacity=".5"/>
+          </svg>
+        </div>
+
+        <div id="overlay">
+          <p id="result">คลิกที่เป้าให้โดน ได้ครั้งละ 1 คะแนน</p>
+          <button class="next-btn" id="startBtn">เริ่มเล่น</button>
+        </div>
+      </div>
+    </div>
+    <div class="nav-back">
+      <button class="back-btn" id="backToChoose">ย้อนกลับ</button>
+      <button class="end-btn" id="endBtn" hidden>จบเกม</button>
+    </div>
+  </section>
+
+  <!-- หน้าเลือกเกม -->
+  <section id="choose">
+    <h1>เลือกเกมที่อยากเล่น</h1>
+    <div class="game-grid">
+      <button class="game-card" id="pickShoot"><span class="icon">🎯</span>ยิงเป้า</button>
+      <button class="game-card" id="pickBox"><span class="icon">🥊</span>ชกมวย</button>
+    </div>
+    <div class="nav-back"><button class="back-btn" id="backFromChoose">ย้อนกลับ</button></div>
+  </section>
+
+  <!-- เกมชกมวย -->
+  <section id="boxing">
+    <h1>ต่อยกระสอบทราย</h1>
+    <p class="hint">ต่อยให้ได้เยอะที่สุดใน 10 วินาที แตะที่กระสอบหรือตรงไหนก็ได้บนเวที (บนคอมกดปุ่ม ← → ก็ได้)</p>
+    <div class="ring" id="ring">
+      <div class="hud">
+        <span>คะแนน: <b id="punchCount">0</b></span>
+        <span>เวลา: <b id="boxTime">10</b> วิ</span>
+      </div>
+      <div id="boxOverlay">
+        <p id="boxResult">ต่อย 1 หมัด ได้ 1 คะแนน</p>
+        <button class="next-btn" id="boxStartBtn">เริ่มเล่น</button>
+      </div>
+      <div id="bag">
+        <div class="chain"></div>
+        <div class="bag-body"><div id="bagFace"></div></div>
+      </div>
+      <span class="fist" id="leftFist" aria-hidden="true">🤜</span>
+      <span class="fist" id="rightFist" aria-hidden="true">🤛</span>
+    </div>
+    <div class="nav-back">
+      <button class="back-btn" id="backFromBox">ย้อนกลับ</button>
+      <button class="end-btn" id="boxEndBtn" hidden>จบเกม</button>
+    </div>
+  </section>
+
+  <!-- ★ หน้ารางวัล 1: คะแนน 11–15 -->
+  <section class="reward" id="rewardA">
+    <h1>เก่งมากเลย</h1>
+    <p class="got">ได้ <span class="final-score">0</span> คะแนน</p>
+    <img src="p1.jpg" ">
+    <p>เก่งมากเลยหมูน้อยยยยย!</p>
+    <button class="back-btn">ย้อนกลับ</button>
+  </section>
+
+  <!-- ★ หน้ารางวัล 2: คะแนน 16–20 -->
+  <section class="reward" id="rewardB">
+    <h1>สุดยอดไปเลย</h1>
+    <p class="got">ได้ <span class="final-score">0</span> คะแนน</p>
+    <img src="win.jpg" >
+    <p>บ้าเกมมมมม!</p>
+    <button class="back-btn">ย้อนกลับ</button>
+  </section>
+
+<script>
+  // ★ ใส่ชื่อไฟล์รูปในแกลเลอรี่ตรงนี้ (เพิ่ม/ลดได้ตามต้องการ)
+  const GALLERY = ["r1.jpg", "r2.jpg", "r3.jpg", "r4.jpg", "r5.jpg", "r6.jpg","r7.jpg"];
+
+  // สร้างรูป 2 รอบต่อกัน เพื่อให้เลื่อนวนได้ไม่สะดุด
+  const track = document.getElementById("galleryTrack");
+  [...GALLERY, ...GALLERY].forEach((src, i) => {
+    const img = document.createElement("img");
+    img.src = src;
+    img.alt = i < GALLERY.length ? "รูปความทรงจำ" : "";
+    track.appendChild(img);
+  });
+  track.style.animationDuration = GALLERY.length * 4 + "s"; // ยิ่งเลขมาก ยิ่งเลื่อนช้า
+
+  const heart = document.getElementById("heart");
+  const yesBtn = document.getElementById("yes");
+  const noBtn = document.getElementById("no");
+
+  let heartSize = 160; // ขนาดหัวใจ (px)
+  let yesSize = 1.1;   // ขนาดตัวหนังสือปุ่ม "เข้าไป" (rem)
+  let noSize = 1.1;    // ขนาดตัวหนังสือปุ่ม "ไม่เข้าไป" (rem)
+
+  // 1) กดหัวใจ → ขึ้นคำถาม "เข้าไปไหม"
+  heart.addEventListener("click", () => {
+    document.getElementById("question").hidden = false;
+    document.getElementById("tapHint").hidden = true;
+  });
+
+  // 2) กด "ไม่เข้าไป" → หัวใจใหญ่ขึ้น, "ไม่เข้าไป" เล็กลง, "เข้าไป" ใหญ่ขึ้น
+  noBtn.addEventListener("click", () => {
+    heartSize += 40;
+    yesSize += 0.5;
+    noSize = Math.max(0.4, noSize - 0.15);
+    heart.style.width = heartSize + "px";
+    yesBtn.style.fontSize = yesSize + "rem";
+    noBtn.style.fontSize = noSize + "rem";
+  });
+
+  // 3) กด "เข้าไป" → เปิดจดหมาย
+  yesBtn.addEventListener("click", () => {
+    document.getElementById("intro").style.display = "none";
+    document.getElementById("letter").classList.add("show");
+    for (let i = 0; i < 30; i++) setTimeout(spawnHeart, i * 150);
+  });
+
+  // หัวใจลอยขึ้นจากด้านล่าง
+  function spawnHeart() {
+    const h = document.createElement("span");
+    h.className = "heart";
+    h.textContent = ["❤️", "💕", "💗"][Math.floor(Math.random() * 3)];
+    h.style.left = Math.random() * 100 + "vw";
+    h.style.fontSize = 16 + Math.random() * 22 + "px";
+    h.style.animationDuration = 3 + Math.random() * 3 + "s";
+    document.body.appendChild(h);
+    setTimeout(() => h.remove(), 6500);
+  }
+
+  // ===== หน้า 3: เกมยิงเป้า =====
+  const FACE = "0.01.jpg";   // ★ ชื่อไฟล์รูปที่ใช้เป็นเป้า (เอารูปไว้โฟลเดอร์เดียวกับไฟล์นี้)
+  const GAME_TIME = 10;    // ★ เวลาต่อรอบ (วินาที)
+  const LANES = [18, 42, 66]; // ตำแหน่งชั้นเป้า 3 แถว (% จากด้านบน)
+
+  const range = document.getElementById("range");
+  const scoreEl = document.getElementById("score");
+  const timeEl = document.getElementById("time");
+  const overlay = document.getElementById("overlay");
+  const result = document.getElementById("result");
+  const startBtn = document.getElementById("startBtn");
+  let score = 0, timeLeft = GAME_TIME, spawnTimer, clockTimer, playing = false;
+
+  // วาดชั้นวางเป้า (เส้นสีทอง)
+  LANES.forEach(y => {
+    const l = document.createElement("div");
+    l.className = "lane";
+    l.style.top = `calc(${y}% + 44px)`;
+    range.prepend(l);
+  });
+
+  // ปุ่มจากหน้าจดหมาย → หน้าเกม
+  document.getElementById("toGame").addEventListener("click", () => {
+    document.getElementById("letter").classList.remove("show");
+    document.getElementById("choose").classList.add("show");
+    window.scrollTo(0, 0);
+  });
+
+  startBtn.addEventListener("click", startGame);
+
+  // ปุ่มจบเกมกะทันหัน
+  const endBtn = document.getElementById("endBtn");
+  endBtn.addEventListener("click", endGame);
+
+  // เสียงปิ้ว (สร้างด้วยโค้ด ไม่ต้องมีไฟล์เสียง)
+  let audioCtx;
+  function playPew() {
+    audioCtx = audioCtx || new (window.AudioContext || window.webkitAudioContext)();
+    const t = audioCtx.currentTime;
+    const osc = audioCtx.createOscillator();
+    const vol = audioCtx.createGain();
+    osc.type = "square";
+    osc.frequency.setValueAtTime(1400, t);                 // เสียงเริ่มสูง
+    osc.frequency.exponentialRampToValueAtTime(180, t + 0.18); // แล้วตกลงต่ำ = ปิ้ววว
+    vol.gain.setValueAtTime(0.15, t);                       // ★ ความดัง (0.05–0.3)
+    vol.gain.exponentialRampToValueAtTime(0.001, t + 0.2);
+    osc.connect(vol).connect(audioCtx.destination);
+    osc.start(t);
+    osc.stop(t + 0.2);
+  }
+
+  // ปืนหมุนเล็งตามเมาส์/นิ้ว และยิงเมื่อคลิก
+  const gun = document.getElementById("gun");
+  function aim(e) {
+    const r = range.getBoundingClientRect();
+    const dx = e.clientX - (r.left + r.width / 2);
+    const dy = r.bottom - e.clientY;
+    const deg = Math.max(-70, Math.min(70, Math.atan2(dx, dy) * 180 / Math.PI));
+    gun.style.transform = `translateX(-50%) rotate(${deg}deg)`;
+  }
+  range.addEventListener("pointermove", aim);
+  range.addEventListener("pointerdown", e => {
+    if (!playing) return;
+    aim(e);
+    playPew();
+    gun.classList.remove("shoot");
+    void gun.offsetWidth; // รีสตาร์ทแอนิเมชัน
+    gun.classList.add("shoot");
+  });
+
+  function startGame() {
+    score = 0; timeLeft = GAME_TIME; playing = true;
+    scoreEl.textContent = score; timeEl.textContent = timeLeft;
+    overlay.hidden = true;
+    endBtn.hidden = false;
+    spawnTarget();
+    spawnTimer = setInterval(spawnTarget, 650);
+    clockTimer = setInterval(() => {
+      timeLeft--;
+      timeEl.textContent = timeLeft;
+      if (timeLeft <= 0) endGame();
+    }, 1000);
+  }
+
+  function endGame() {
+    playing = false;
+    clearInterval(spawnTimer); clearInterval(clockTimer);
+    range.querySelectorAll(".target").forEach(t => t.remove());
+    endBtn.hidden = true;
+    result.textContent = timeLeft > 0 ? `จบเกม! ได้ ${score} คะแนน` : `หมดเวลา! ได้ ${score} คะแนน`;
+
+    // ไปหน้ารางวัลตามคะแนน (รอ 1.2 วินาทีให้เห็นคะแนนก่อน)
+    if (score > REWARD_B_MIN) setTimeout(() => showReward("rewardB", "game", score), 1200);
+    else if (score > REWARD_A_MIN) setTimeout(() => showReward("rewardA", "game", score), 1200);
+    startBtn.textContent = "เล่นอีกรอบ";
+    overlay.hidden = false;
+  }
+
+  // ★ เกณฑ์คะแนน: มากกว่า 10 → หน้ารางวัล 1, มากกว่า 15 → หน้ารางวัล 2
+  const REWARD_A_MIN = 10;
+  const REWARD_B_MIN = 15;
+
+  let lastGame = "game"; // จำว่ามาจากเกมไหน เพื่อให้ปุ่มย้อนกลับถูกหน้า
+  function showReward(id, fromId, value) {
+    lastGame = fromId;
+    document.getElementById(fromId).classList.remove("show");
+    const page = document.getElementById(id);
+    page.querySelector(".final-score").textContent = value;
+    page.classList.add("show");
+    window.scrollTo(0, 0);
+    for (let i = 0; i < 25; i++) setTimeout(spawnHeart, i * 150);
+  }
+
+  // ปุ่มย้อนกลับ → กลับไปหน้าเกม
+  document.querySelectorAll(".reward .back-btn").forEach(btn => {
+    btn.addEventListener("click", () => {
+      btn.closest(".reward").classList.remove("show");
+      document.getElementById(lastGame).classList.add("show");
+      window.scrollTo(0, 0);
+    });
+  });
+
+  // หน้า 2 (จดหมาย) → ย้อนกลับไปหน้า 1 (หัวใจ)
+  document.getElementById("backToIntro").addEventListener("click", () => {
+    document.getElementById("letter").classList.remove("show");
+    document.getElementById("intro").style.display = "";
+    window.scrollTo(0, 0);
+  });
+
+  // เกมยิงเป้า → ย้อนกลับไปหน้าเลือกเกม ถ้ากำลังเล่นอยู่จะหยุดเกมก่อน
+  document.getElementById("backToChoose").addEventListener("click", () => {
+    if (playing) {
+      playing = false;
+      clearInterval(spawnTimer); clearInterval(clockTimer);
+      range.querySelectorAll(".target").forEach(t => t.remove());
+      endBtn.hidden = true;
+      result.textContent = "คลิกที่เป้าให้โดน ได้ครั้งละ 1 คะแนน";
+      startBtn.textContent = "เริ่มเล่น";
+      overlay.hidden = false;
+    }
+    document.getElementById("game").classList.remove("show");
+    document.getElementById("choose").classList.add("show");
+    window.scrollTo(0, 0);
+  });
+
+  // สร้างเป้า 1 อัน วิ่งผ่านชั้นแบบสุ่ม (แถวกลางวิ่งสวนทาง)
+  function spawnTarget() {
+    const lane = Math.floor(Math.random() * LANES.length);
+    const t = document.createElement("button");
+    t.className = "target" + (lane === 1 ? " rev" : "");
+    t.setAttribute("aria-label", "เป้า");
+    t.style.top = `calc(${LANES[lane]}% - 38px)`;
+    t.style.backgroundImage = `url("${FACE}")`;
+    t.style.animationDuration = 2.5 + Math.random() * 2 + "s"; // ความเร็วเป้า
+    t.addEventListener("click", e => hit(t, e));
+    t.addEventListener("animationend", () => t.remove());
+    range.appendChild(t);
+  }
+
+  // ยิงโดน → +1 คะแนน
+  function hit(t, e) {
+    if (!playing || t.classList.contains("hit")) return;
+    score++;
+    scoreEl.textContent = score;
+    t.classList.add("hit");
+    const r = range.getBoundingClientRect();
+    const p = document.createElement("span");
+    p.className = "plus";
+    p.textContent = "+1";
+    p.style.left = (e.clientX || r.left + r.width / 2) - r.left + "px";
+    p.style.top = (e.clientY || r.top + r.height / 2) - r.top + "px";
+    range.appendChild(p);
+    setTimeout(() => p.remove(), 700);
+    setTimeout(() => t.remove(), 300);
+  }
+
+  // ===== หน้าเลือกเกม =====
+  function switchPage(fromId, toId) {
+    document.getElementById(fromId).classList.remove("show");
+    document.getElementById(toId).classList.add("show");
+    window.scrollTo(0, 0);
+  }
+  document.getElementById("pickShoot").addEventListener("click", () => switchPage("choose", "game"));
+  document.getElementById("pickBox").addEventListener("click", () => switchPage("choose", "boxing"));
+  document.getElementById("backFromChoose").addEventListener("click", () => switchPage("choose", "letter"));
+  document.getElementById("backFromBox").addEventListener("click", () => {
+    if (boxPlaying) stopBox(false); // กำลังเล่นอยู่ → หยุดเกมก่อน ไม่ไปหน้ารางวัล
+    switchPage("boxing", "choose");
+  });
+
+  // ===== เกมชกมวย =====
+  const BAG_FACE = "r3.jpg"; // ★ ชื่อไฟล์รูปที่แปะบนกระสอบทราย
+  document.getElementById("bagFace").style.backgroundImage = `url("${BAG_FACE}")`;
+
+  const bag = document.getElementById("bag");
+  const punchCountEl = document.getElementById("punchCount");
+  let punches = 0;
+
+  const BOX_TIME = 10;        // ★ เวลาต่อรอบของเกมชกมวย (วินาที)
+  const BOX_REWARD_A_MIN = 10; // ★ คะแนนมากกว่านี้ → หน้ารางวัล 1
+  const BOX_REWARD_B_MIN = 15; // ★ คะแนนมากกว่านี้ → หน้ารางวัล 2
+
+  const boxTimeEl = document.getElementById("boxTime");
+  const boxOverlay = document.getElementById("boxOverlay");
+  const boxResult = document.getElementById("boxResult");
+  const boxStartBtn = document.getElementById("boxStartBtn");
+  const boxEndBtn = document.getElementById("boxEndBtn");
+  let boxPlaying = false, boxTimeLeft = BOX_TIME, boxClock;
+  boxTimeEl.textContent = BOX_TIME;
+
+  boxStartBtn.addEventListener("click", () => {
+    punches = 0; punchCountEl.textContent = 0;
+    boxTimeLeft = BOX_TIME; boxTimeEl.textContent = boxTimeLeft;
+    boxOverlay.hidden = true; boxEndBtn.hidden = false; boxPlaying = true;
+    boxClock = setInterval(() => {
+      boxTimeLeft--;
+      boxTimeEl.textContent = boxTimeLeft;
+      if (boxTimeLeft <= 0) stopBox(true);
+    }, 1000);
+  });
+  boxEndBtn.addEventListener("click", () => stopBox(true));
+
+  // หยุดเกมชกมวย (goReward = true คือโชว์คะแนนแล้วเด้งไปหน้ารางวัล)
+  function stopBox(goReward) {
+    boxPlaying = false;
+    clearInterval(boxClock);
+    boxEndBtn.hidden = true;
+    boxStartBtn.textContent = goReward ? "เล่นอีกรอบ" : "เริ่มเล่น";
+    boxResult.textContent = !goReward ? "ต่อย 1 หมัด ได้ 1 คะแนน"
+      : (boxTimeLeft > 0 ? `จบเกม! ได้ ${punches} คะแนน` : `หมดเวลา! ได้ ${punches} คะแนน`);
+    boxOverlay.hidden = false;
+    if (!goReward) return;
+    if (punches > BOX_REWARD_B_MIN) setTimeout(() => showReward("rewardB", "boxing", punches), 1200);
+    else if (punches > BOX_REWARD_A_MIN) setTimeout(() => showReward("rewardA", "boxing", punches), 1200);
+  }
+
+  function punch(side) {
+    if (!boxPlaying) return;
+    const fist = document.getElementById(side === "left" ? "leftFist" : "rightFist");
+    fist.classList.remove("punch");
+    void fist.offsetWidth;
+    fist.classList.add("punch");
+    setTimeout(() => fist.classList.remove("punch"), 140);
+
+    // กระสอบแกว่งไปฝั่งตรงข้ามกับหมัด
+    bag.style.transform = `rotate(${side === "left" ? -14 : 14}deg)`;
+    setTimeout(() => { bag.style.transform = "rotate(0deg)"; }, 160);
+
+    punches++;
+    punchCountEl.textContent = punches;
+    playHuss();
+  }
+
+  // แตะตรงไหนก็ได้บนเวที (รวมกระสอบ) = ต่อย 1 หมัด สลับซ้าย-ขวาให้เอง
+  let nextSide = "left";
+  document.getElementById("ring").addEventListener("pointerdown", e => {
+    if (!boxPlaying || e.target.closest("button")) return; // กดปุ่มไม่นับเป็นหมัด
+    e.preventDefault();
+    punch(nextSide);
+    nextSide = nextSide === "left" ? "right" : "left";
+  });
+  document.addEventListener("keydown", e => {
+    if (!document.getElementById("boxing").classList.contains("show")) return;
+    if (e.key === "ArrowLeft" || e.key === "a") punch("left");
+    if (e.key === "ArrowRight" || e.key === "d") punch("right");
+  });
+
+  // เสียง "ฮัส" = เสียงลมวืด + เสียงตุบ (สร้างด้วยโค้ด ไม่ต้องมีไฟล์เสียง)
+  function playHuss() {
+    audioCtx = audioCtx || new (window.AudioContext || window.webkitAudioContext)();
+    const t = audioCtx.currentTime;
+
+    // ลมวืด
+    const len = Math.floor(audioCtx.sampleRate * 0.18);
+    const buf = audioCtx.createBuffer(1, len, audioCtx.sampleRate);
+    const data = buf.getChannelData(0);
+    for (let i = 0; i < len; i++) data[i] = (Math.random() * 2 - 1) * (1 - i / len);
+    const noise = audioCtx.createBufferSource();
+    noise.buffer = buf;
+    const filter = audioCtx.createBiquadFilter();
+    filter.type = "bandpass";
+    filter.frequency.setValueAtTime(2500, t);
+    filter.frequency.exponentialRampToValueAtTime(600, t + 0.15);
+    const noiseVol = audioCtx.createGain();
+    noiseVol.gain.value = 0.5;                 // ★ ความดังเสียงลม
+    noise.connect(filter).connect(noiseVol).connect(audioCtx.destination);
+    noise.start(t);
+
+    // ตุบ (โดนกระสอบ)
+    const osc = audioCtx.createOscillator();
+    const thudVol = audioCtx.createGain();
+    osc.type = "sine";
+    osc.frequency.setValueAtTime(140, t + 0.05);
+    osc.frequency.exponentialRampToValueAtTime(45, t + 0.2);
+    thudVol.gain.setValueAtTime(0.6, t + 0.05); // ★ ความดังเสียงตุบ
+    thudVol.gain.exponentialRampToValueAtTime(0.001, t + 0.22);
+    osc.connect(thudVol).connect(audioCtx.destination);
+    osc.start(t + 0.05);
+    osc.stop(t + 0.23);
+  }
+</script>
+</body>
+</html>
