@@ -187,21 +187,6 @@
   .nav-back { display: flex; justify-content: center; gap: 12px; flex-wrap: wrap; }
   .back-btn:focus-visible { outline: 3px solid var(--gold); outline-offset: 4px; }
 
-  /* ตอนจบ (แสดงหลังชนะ) */
-  .ending {
-    margin-top: 28px; padding: 22px 16px; border-radius: 14px;
-    border: 3px solid var(--gold); background: color-mix(in srgb, var(--gold) 12%, var(--paper));
-    opacity: 0; transform: translateY(16px);
-  }
-  .reward.show .ending { animation: endingIn 1.2s ease-out 1.2s forwards; }
-  .ending .ending-label { color: var(--muted); font-weight: 600; margin: 0; }
-  .ending .ending-text {
-    font-family: "Mali", serif; font-weight: 700; color: var(--wax);
-    font-size: clamp(1.4rem, 5vw, 2rem); line-height: 1.5; margin: 8px auto 0;
-  }
-  @keyframes endingIn { to { opacity: 1; transform: none; } }
-  @media (prefers-reduced-motion: reduce) { .reward.show .ending { animation: none; opacity: 1; transform: none; } }
-
   /* หัวใจลอย */
   .heart { position: fixed; bottom: -40px; pointer-events: none; animation: rise linear forwards; }
   @keyframes rise { to { transform: translateY(-115vh) rotate(25deg); opacity: 0; } }
@@ -333,28 +318,17 @@
   <section class="reward" id="rewardA">
     <h1>เก่งมากเลย</h1>
     <p class="got">ได้ <span class="final-score">0</span> คะแนน</p>
-    <img src="p1.jpg" alt="รางวัล">
+    <img src="p1.jpg" ">
     <p>เก่งมากเลยหมูน้อยยยยย!</p>
     <button class="back-btn">ย้อนกลับ</button>
-    <div class="ending">
-      <p class="ending-label">ตอนจบ</p>
-      <p class="ending-text">สุดท้ายแล้วเธอก็ยังเป็นคนที่สำคัญที่สุดของเขาเสมอ 💖</p>
-    </div>
   </section>
 
-  <!-- ★ หน้ารางวัล 2 (ชนะ / ตอนจบ): คะแนนมากกว่า 15 -->
+  <!-- ★ หน้ารางวัล 2: คะแนน 16–20 -->
   <section class="reward" id="rewardB">
     <h1>สุดยอดไปเลย</h1>
-    <p class="got">ได้ <span class="final-score">0</span> คะแนน 🏆</p>
-    <img src="win.jpg" alt="ชนะแล้ว">
+    <p class="got">ได้ <span class="final-score">0</span> คะแนน</p>
+    <img src="win.jpg" >
     <p>บ้าเกมมมมม!</p>
-
-    <!-- ★ ข้อความตอนจบ (แก้ข้อความตรงนี้ได้) -->
-    <div class="ending">
-      <p class="ending-label">ตอนจบ</p>
-      <p class="ending-text">สุดท้ายแล้วเธอก็ยังเป็นคนที่สำคัญที่สุดของเขาเสมอ 💖</p>
-    </div>
-
     <button class="back-btn">ย้อนกลับ</button>
   </section>
 
@@ -380,13 +354,13 @@
   let yesSize = 1.1;   // ขนาดตัวหนังสือปุ่ม "เข้าไป" (rem)
   let noSize = 1.1;    // ขนาดตัวหนังสือปุ่ม "ไม่เข้าไป" (rem)
 
-                                               // 1) กดหัวใจ → ขึ้นคำถาม "เข้าไปไหม"
+  // 1) กดหัวใจ → ขึ้นคำถาม "เข้าไปไหม"
   heart.addEventListener("click", () => {
     document.getElementById("question").hidden = false;
     document.getElementById("tapHint").hidden = true;
   });
 
-                                              // 2) กด "ไม่เข้าไป" → หัวใจใหญ่ขึ้น, "ไม่เข้าไป" เล็กลง, "เข้าไป" ใหญ่ขึ้น
+  // 2) กด "ไม่เข้าไป" → หัวใจใหญ่ขึ้น, "ไม่เข้าไป" เล็กลง, "เข้าไป" ใหญ่ขึ้น
   noBtn.addEventListener("click", () => {
     heartSize += 40;
     yesSize += 0.5;
@@ -513,7 +487,7 @@
     overlay.hidden = false;
   }
 
-  // ★ เกณฑ์คะแนน: มากกว่า 10 → หน้ารางวัล 1, มากกว่า 15 → หน้ารางวัล 2 (ชนะ + ตอนจบ)
+  // ★ เกณฑ์คะแนน: มากกว่า 10 → หน้ารางวัล 1, มากกว่า 15 → หน้ารางวัล 2
   const REWARD_A_MIN = 10;
   const REWARD_B_MIN = 15;
 
@@ -525,9 +499,7 @@
     page.querySelector(".final-score").textContent = value;
     page.classList.add("show");
     window.scrollTo(0, 0);
-    // ชนะ (หน้ารางวัล 2) → หัวใจลอยเยอะขึ้น ให้เข้ากับตอนจบ
-    const count = id === "rewardB" ? 50 : 25;
-    for (let i = 0; i < count; i++) setTimeout(spawnHeart, i * 150);
+    for (let i = 0; i < 25; i++) setTimeout(spawnHeart, i * 150);
   }
 
   // ปุ่มย้อนกลับ → กลับไปหน้าเกม
@@ -615,9 +587,9 @@
   const punchCountEl = document.getElementById("punchCount");
   let punches = 0;
 
-  const BOX_TIME = 20;        // ★ เวลาต่อรอบของเกมชกมวย (วินาที)
+  const BOX_TIME = 10;        // ★ เวลาต่อรอบของเกมชกมวย (วินาที)
   const BOX_REWARD_A_MIN = 10; // ★ คะแนนมากกว่านี้ → หน้ารางวัล 1
-  const BOX_REWARD_B_MIN = 15; // ★ คะแนนมากกว่านี้ → หน้ารางวัล 2 (ชนะ + ตอนจบ)
+  const BOX_REWARD_B_MIN = 15; // ★ คะแนนมากกว่านี้ → หน้ารางวัล 2
 
   const boxTimeEl = document.getElementById("boxTime");
   const boxOverlay = document.getElementById("boxOverlay");
